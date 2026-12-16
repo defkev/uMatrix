@@ -344,8 +344,10 @@ const processRemoveQueue = function() {
 
         // Query scopes only if we are going to use them
         if ( srcHostnames === undefined ) {
-            srcHostnames = new Set(...µm.tMatrix.extractAllSourceHostnames(),
-                                   ...µm.iMatrix.extractAllSourceHostnames());
+            srcHostnames = new Set([
+                ...µm.tMatrix.extractAllSourceHostnames(),
+                ...µm.iMatrix.extractAllSourceHostnames()
+            ]);
         }
 
         // Ensure cookie is not allowed on ALL current web pages: It can
@@ -413,7 +415,7 @@ const canRemoveCookie = function(cookieKey, srcHostnames) {
     const cookieHostname = cookieEntry.hostname;
 
     for ( const srcHostname of cookieEntry.usedOn ) {
-        if ( !(µm.tMatrix.mustBlock(srcHostname, cookieHostname, 'cookie') ||
+        if ( !(µm.tMatrix.mustBlock(srcHostname, cookieHostname, 'cookie') &&
                µm.iMatrix.mustBlock(srcHostname, cookieHostname, 'cookie')) ) {
             return false;
         }
@@ -426,7 +428,7 @@ const canRemoveCookie = function(cookieKey, srcHostnames) {
     for (;;) {
         if (
             srcHostnames.has(srcHostname) &&
-            !(µm.tMatrix.mustBlock(srcHostname, cookieHostname, 'cookie') ||
+            !(µm.tMatrix.mustBlock(srcHostname, cookieHostname, 'cookie') &&
               µm.iMatrix.mustBlock(srcHostname, cookieHostname, 'cookie'))
         ) {
             return false;
